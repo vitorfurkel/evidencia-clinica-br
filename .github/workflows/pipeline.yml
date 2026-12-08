@@ -7,7 +7,7 @@ on:
 
 permissions:
   contents: write
-  
+
 concurrency:
   group: pipeline-main
   cancel-in-progress: false
@@ -31,8 +31,8 @@ jobs:
         env:
           LLM_PROVIDER: ${{ vars.LLM_PROVIDER || 'gemini' }}
           LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
-          LLM_MODEL_TRIAGE: ${{ vars.LLM_MODEL_TRIAGE || 'gemini-2.0-flash' }}
-          LLM_MODEL_WRITE: ${{ vars.LLM_MODEL_WRITE || 'gemini-2.5-flash' }}
+          LLM_MODEL_TRIAGE: ${{ vars.LLM_MODEL_TRIAGE || 'gemini-flash-latest' }}
+          LLM_MODEL_WRITE: ${{ vars.LLM_MODEL_WRITE || 'gemini-flash-latest' }}
           MAX_ARTICLES_PER_DAY: ${{ vars.MAX_ARTICLES_PER_DAY || '8' }}
           MAX_LLM_CALLS_PER_RUN: ${{ vars.MAX_LLM_CALLS_PER_RUN || '25' }}
           PIPELINE_CONTACT_EMAIL: ${{ vars.PIPELINE_CONTACT_EMAIL || 'editorial@evidenciaclinicabr.org' }}
@@ -45,18 +45,7 @@ jobs:
           git add src/content/artigos/ pipeline/.state/
           if ! git diff --staged --quiet; then
             git commit -m "chore(pipeline): publica novos estudos e diretrizes"
-            - name: Commit e push dos novos artigos em Markdown
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add src/content/artigos/ pipeline/.state/
-          if ! git diff --staged --quiet; then
-            git commit -m "chore(pipeline): publica novos estudos e diretrizes"
             git pull origin main --rebase
-            git push
-          else
-            echo "Nenhum novo artigo aprovado nesta execução."
-          fi
             git push
           else
             echo "Nenhum novo artigo aprovado nesta execução."

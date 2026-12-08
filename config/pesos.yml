@@ -1,0 +1,56 @@
+pontuacao_minima_publicacao: 60
+
+delineamento:
+  metanalise_ecr: 30
+  ensaio_clinico_randomizado: 28
+  metanalise_observacional: 18
+  coorte_prospectiva: 12
+  demais: 0
+  excluidos:
+    - "relato de caso"
+    - "série de casos"
+    - "case report"
+    - "case series"
+    - "pré-clínico"
+    - "preclinical"
+    - "animal"
+    - "in vitro"
+    - "protocolo de estudo"
+    - "study protocol"
+    - "carta"
+    - "letter"
+    - "editorial"
+    - "comentário"
+    - "comment"
+
+periodico:
+  camada_a: 25
+  camada_b: 15
+  outros_indexados: 5
+
+tamanho:
+  ensaio_ou_coorte:
+    grande_min: 1000
+    grande_pts: 15
+    medio_min: 300
+    medio_pts: 10
+    pequeno_pts: 3
+  revisao_ou_metanalise:
+    grande_min: 10
+    grande_pts: 15
+    medio_min: 5
+    medio_pts: 10
+    pequeno_pts: 3
+
+desfecho_primario:
+  clinico: 15
+  substituto: 6
+  nao_identificado: 0
+
+relevancia_brasil:
+  alta_carga: 15
+  demais: 5
+
+redacao:
+  min_palavras_abstract: 150
+  max_caracteres_titulo: 90

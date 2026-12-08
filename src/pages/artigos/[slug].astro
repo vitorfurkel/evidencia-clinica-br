@@ -1,0 +1,31 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const artigos = await getCollection('artigos');
+  return artigos.map((entry) => ({
+    params: { slug: entry.slug },
+    props: { entry }
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await entry.render();
+---
+<BaseLayout title={`${entry.data.titulo} — Evidência Clínica BR`} description={entry.data.em_uma_frase}>
+  <article data-pagefind-body style="max-width: 68ch; margin: 0 auto; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; padding: 1.75rem;">
+    <a href="/" style="font-size: 0.85rem;">← Voltar para a lista</a>
+    <div style="display:flex; flex-wrap:wrap; gap:0.45rem; font-size:0.75rem; margin: 1rem 0 0.65rem;">
+      <span style="background:#F1F5F9; padding:0.15rem 0.5rem; border-radius:5px; font-weight:600;">{entry.data.tipo_publicacao}</span>
+      <span style="background:#E6F0F2; color:#0F4C5C; padding:0.15rem 0.5rem; border-radius:5px; font-weight:600;">{entry.data.especialidade}</span>
+      <span style="background:#ECFDF5; color:#065F46; padding:0.15rem 0.5rem; border-radius:5px; font-weight:600;">{entry.data.impacto}</span>
+    </div>
+    <h1 style="font-family: Georgia, serif; font-size: 1.7rem; line-height: 1.25; margin: 0 0 0.4rem;">{entry.data.titulo}</h1>
+    <p style="font-style: italic; color: #64748B; font-size: 0.9rem; margin: 0 0 1rem;">{entry.data.subtitulo_original}</p>
+    <div style="font-size: 0.82rem; color: #475569; padding-bottom: 1rem; border-bottom: 1px solid #E2E8F0; margin-bottom: 1.25rem;">
+      <strong>{entry.data.periodico}</strong> · {entry.data.data_publicacao} · Pontuação editorial: {entry.data.pontuacao}/100
+    </div>
+    <Content />
+  </article>
+</BaseLayout>

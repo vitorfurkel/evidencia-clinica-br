@@ -1,0 +1,23 @@
+proibidos_sensacionalismo:
+  - "revolucionário"
+  - "revolucionária"
+  - "inédito"
+  - "inédita"
+  - "cura"
+  - "milagre"
+  - "milagroso"
+  - "inovador"
+  - "divisor de águas"
+  - "game changer"
+  - "chocante"
+  - "surpreendente"
+
+proibidos_cliches_ia:
+  - "vale ressaltar"
+  - "é importante destacar"
+  - "cenário atual"
+  - "crucial"
+  - "multifacetado"
+  - "em suma"
+  - "diante disso"
+  - "no que tange"

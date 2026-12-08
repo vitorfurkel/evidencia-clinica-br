@@ -1,0 +1,25 @@
+{
+  "name": "evidencia-clinica-br",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build && npx pagefind --site dist",
+    "preview": "astro preview",
+    "pipeline": "tsx pipeline/src/index.ts"
+  },
+  "dependencies": {
+    "astro": "^4.15.0",
+    "fast-xml-parser": "^4.4.1",
+    "js-yaml": "^4.1.0",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/js-yaml": "^4.0.9",
+    "@types/node": "^20.14.0",
+    "pagefind": "^1.1.1",
+    "tsx": "^4.19.0",
+    "typescript": "^5.5.0"
+  }
+}

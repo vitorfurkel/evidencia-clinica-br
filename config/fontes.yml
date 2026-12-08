@@ -1,0 +1,126 @@
+# Configuração centralizada de fontes de coleta (estudos e diretrizes)
+estudos:
+  pubmed:
+    ativo: true
+    base_url: "https://eutils.ncbi.nlm.nih.gov/entrez/eutils"
+    janela_dias: 7
+    tipos_publicacao:
+      - "Randomized Controlled Trial"
+      - "Meta-Analysis"
+      - "Systematic Review"
+      - "Practice Guideline"
+      - "Guideline"
+    excluir_preprints: true
+  openalex_latam:
+    ativo: true
+    base_url: "https://api.openalex.org/works"
+    paises_iso: ["BR", "AR", "CL", "CO", "MX", "PE", "UY"]
+    janela_dias: 7
+    max_resultados: 20
+  scielo:
+    ativo: true
+    base_url: "https://articlemeta.scielo.org/api/v1/article/"
+    colecoes: ["scl"] # scl = SciELO Brasil
+    max_resultados: 15
+  crossref:
+    ativo: true
+    base_url: "https://api.crossref.org/works"
+
+# Diretrizes e alertas oficiais
+# Fontes sem feed RSS/Atom XML público validado permanecem desativadas (ver PENDENCIAS.md)
+diretrizes:
+  - id: cdc-mmwr
+    nome: "CDC — Morbidity and Mortality Weekly Report (MMWR)"
+    tipo: "rss"
+    url: "https://www.cdc.gov/mmwr/rss/mmwr.xml"
+    ativo: true
+  - id: oms-who
+    nome: "Organização Mundial da Saúde (OMS / WHO)"
+    tipo: "api_html"
+    url: "https://www.who.int/news-room"
+    ativo: false
+  - id: uspstf
+    nome: "U.S. Preventive Services Task Force (USPSTF)"
+    tipo: "html"
+    url: "https://www.uspreventiveservicestaskforce.org/uspstf/"
+    ativo: false
+  - id: nice
+    nome: "NICE — National Institute for Health and Care Excellence"
+    tipo: "html"
+    url: "https://www.nice.org.uk/guidance/published?type=cg"
+    ativo: false
+  - id: aha-acc
+    nome: "AHA / ACC Guidelines"
+    tipo: "pubmed_guideline"
+    url: "https://www.ahajournals.org/"
+    ativo: false
+  - id: esc
+    nome: "ESC — European Society of Cardiology"
+    tipo: "pubmed_guideline"
+    url: "https://www.escardio.org/Guidelines"
+    ativo: false
+  - id: ada
+    nome: "ADA — American Diabetes Association (Standards of Care)"
+    tipo: "pubmed_guideline"
+    url: "https://diabetesjournals.org/care"
+    ativo: false
+  - id: kdigo
+    nome: "KDIGO — Kidney Disease: Improving Global Outcomes"
+    tipo: "pubmed_guideline"
+    url: "https://kdigo.org/guidelines/"
+    ativo: false
+  - id: idsa
+    nome: "IDSA — Infectious Diseases Society of America"
+    tipo: "pubmed_guideline"
+    url: "https://www.idsociety.org/practice-guideline/"
+    ativo: false
+  - id: asco
+    nome: "ASCO — American Society of Clinical Oncology"
+    tipo: "pubmed_guideline"
+    url: "https://society.ascopubs.org/"
+    ativo: false
+  - id: esmo
+    nome: "ESMO — European Society for Medical Oncology"
+    tipo: "pubmed_guideline"
+    url: "https://www.esmo.org/guidelines"
+    ativo: false
+  - id: ms-conitec
+    nome: "Ministério da Saúde / CONITEC"
+    tipo: "html"
+    url: "https://www.gov.br/conitec/pt-br"
+    ativo: false
+  - id: anvisa
+    nome: "ANVISA — Agência Nacional de Vigilância Sanitária"
+    tipo: "html"
+    url: "https://www.gov.br/anvisa/pt-br"
+    ativo: false
+  - id: sbc
+    nome: "Sociedade Brasileira de Cardiologia (SBC)"
+    tipo: "html"
+    url: "https://www.portal.cardiol.br/"
+    ativo: false
+  - id: sbd
+    nome: "Sociedade Brasileira de Diabetes (SBD)"
+    tipo: "html"
+    url: "https://diretriz.diabetes.org.br/"
+    ativo: false
+  - id: amb
+    nome: "AMB — Projeto Diretrizes"
+    tipo: "html"
+    url: "https://amb.org.br/projeto-diretrizes/"
+    ativo: false
+  - id: sbp
+    nome: "Sociedade Brasileira de Pediatria (SBP)"
+    tipo: "html"
+    url: "https://www.sbp.com.br/"
+    ativo: false
+  - id: sbi
+    nome: "Sociedade Brasileira de Infectologia (SBI)"
+    tipo: "html"
+    url: "https://infectologia.org.br/"
+    ativo: false
+  - id: febrasgo
+    nome: "FEBRASGO — Federação Brasileira das Associações de Ginecologia e Obstetrícia"
+    tipo: "html"
+    url: "https://www.febrasgo.org.br/"
+    ativo: false

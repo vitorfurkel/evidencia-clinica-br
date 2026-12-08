@@ -1,0 +1,42 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const artigos = (await getCollection('artigos')).sort(
+  (a, b) => b.data.data_publicacao.localeCompare(a.data.data_publicacao)
+);
+---
+<BaseLayout title="Evidência Clínica BR — Estudos e Diretrizes">
+  <section style="margin-bottom: 1.75rem;">
+    <div id="search"></div>
+  </section>
+
+  <section style="display: grid; gap: 1rem;">
+    {artigos.map((art) => (
+      <article style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 10px; padding: 1.25rem;">
+        <div style="display: flex; flex-wrap: wrap; gap: 0.45rem; font-size: 0.75rem; margin-bottom: 0.5rem;">
+          <span style="background:#F1F5F9; padding:0.15rem 0.5rem; border-radius:5px; font-weight:600;">{art.data.tipo_publicacao}</span>
+          <span style="background:#E6F0F2; color:#0F4C5C; padding:0.15rem 0.5rem; border-radius:5px; font-weight:600;">{art.data.especialidade}</span>
+          <span style="background:#ECFDF5; color:#065F46; padding:0.15rem 0.5rem; border-radius:5px; font-weight:600;">{art.data.impacto}</span>
+          <span style="color:#64748B; margin-left:auto;">Score {art.data.pontuacao}/100 · {art.data.data_publicacao}</span>
+        </div>
+        <h2 style="font-family: Georgia, serif; font-size: 1.25rem; margin: 0 0 0.35rem;">
+          <a href={`/artigos/${art.slug}/`}>{art.data.titulo}</a>
+        </h2>
+        <div style="font-size: 0.8rem; color: #64748B; margin-bottom: 0.65rem;">
+          <strong>{art.data.periodico}</strong>
+        </div>
+        <p style="margin: 0; font-size: 0.92rem; color: #334155;">{art.data.em_uma_frase}</p>
+      </article>
+    ))}
+  </section>
+
+  <script src="/pagefind/pagefind-ui.js" is:inline></script>
+  <script is:inline>
+    window.addEventListener('DOMContentLoaded', () => {
+      if (window.PagefindUI) {
+        new window.PagefindUI({ element: '#search', showSubResults: true });
+      }
+    });
+  </script>
+</BaseLayout>

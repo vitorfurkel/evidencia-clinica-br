@@ -1,0 +1,67 @@
+---
+interface Props {
+  title: string;
+  description?: string;
+}
+const { title, description = 'Portal automatizado de evidências médicas e diretrizes em pt-BR.' } = Astro.props;
+---
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+    <link href="/pagefind/pagefind-ui.css" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #FAF9F6;
+        --card: #FFFFFF;
+        --text: #1E293B;
+        --muted: #475569;
+        --border: #E2E8F0;
+        --accent: #0F4C5C;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        line-height: 1.65;
+      }
+      a { color: var(--accent); text-decoration: none; }
+      a:hover { text-decoration: underline; }
+      header {
+        background: var(--card);
+        border-bottom: 1px solid var(--border);
+        padding: 1rem 1.25rem;
+      }
+      .wrap { max-width: 980px; margin: 0 auto; }
+      .brand { font-family: Georgia, serif; font-size: 1.4rem; font-weight: 700; color: var(--text); }
+      .sub { font-size: 0.82rem; color: var(--muted); }
+      main { padding: 1.5rem 1.25rem 3rem; }
+      footer {
+        border-top: 1px solid var(--border);
+        padding: 1.25rem;
+        font-size: 0.8rem;
+        color: var(--muted);
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <a href="/" class="brand">Evidência Clínica BR</a>
+        <div class="sub">Jornalismo médico baseado em evidências · Sem cookies, sem rastreadores</div>
+      </div>
+    </header>
+    <main class="wrap">
+      <slot />
+    </main>
+    <footer>
+      Evidência Clínica BR · Conteúdo estático auditável gerado por pipeline automatizado.
+    </footer>
+  </body>
+</html>

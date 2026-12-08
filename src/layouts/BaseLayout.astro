@@ -2,8 +2,13 @@
 interface Props {
   title: string;
   description?: string;
+  showProgress?: boolean;
 }
-const { title, description = 'Portal automatizado de evidências médicas e diretrizes em pt-BR.' } = Astro.props;
+const {
+  title,
+  description = 'Portal automatizado de evidências médicas e diretrizes em pt-BR.',
+  showProgress = false
+} = Astro.props;
 ---
 <!doctype html>
 <html lang="pt-BR">
@@ -12,56 +17,287 @@ const { title, description = 'Portal automatizado de evidências médicas e dire
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
     <title>{title}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400&display=swap" rel="stylesheet" />
     <link href="/pagefind/pagefind-ui.css" rel="stylesheet" />
-    <style>
+    <script is:inline>
+      try {
+        if (localStorage.getItem('ecbr_night') === '1') {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
+    </script>
+    <style is:global>
       :root {
-        --bg: #FAF9F6;
-        --card: #FFFFFF;
-        --text: #1E293B;
-        --muted: #475569;
-        --border: #E2E8F0;
+        --bg-page: #FAF9F6;
+        --bg-card: #FFFFFF;
+        --bg-subtle: #F1F5F9;
+        --text-primary: #1E293B;
+        --text-secondary: #475569;
+        --text-muted: #64748B;
+        --border-color: #E2E8F0;
         --accent: #0F4C5C;
+        --accent-soft: #E6F0F2;
+        --accent-text: #FFFFFF;
+        --badge-change-bg: #ECFDF5;
+        --badge-change-text: #065F46;
+        --badge-change-border: #A7F3D0;
+        --badge-confirm-bg: #EFF6FF;
+        --badge-confirm-text: #1E40AF;
+        --badge-confirm-border: #BFDBFE;
+        --badge-neutral-bg: #FEF3C7;
+        --badge-neutral-text: #92400E;
+        --badge-neutral-border: #FDE68A;
+        --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+        --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.08);
+        --font-serif: 'Newsreader', Georgia, Cambria, serif;
+        --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
       }
-      * { box-sizing: border-box; }
+      html.dark {
+        --bg-page: #0F172A;
+        --bg-card: #1E293B;
+        --bg-subtle: #273449;
+        --text-primary: #E2E8F0;
+        --text-secondary: #CBD5E1;
+        --text-muted: #94A3B8;
+        --border-color: #334155;
+        --accent: #38BDF8;
+        --accent-soft: rgba(56, 189, 248, 0.14);
+        --accent-text: #0F172A;
+        --badge-change-bg: rgba(16, 185, 129, 0.16);
+        --badge-change-text: #6EE7B7;
+        --badge-change-border: rgba(16, 185, 129, 0.35);
+        --badge-confirm-bg: rgba(59, 130, 246, 0.16);
+        --badge-confirm-text: #93C5FD;
+        --badge-confirm-border: rgba(59, 130, 246, 0.35);
+        --badge-neutral-bg: rgba(245, 158, 11, 0.16);
+        --badge-neutral-text: #FCD34D;
+        --badge-neutral-border: rgba(245, 158, 11, 0.35);
+        --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+        --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.4);
+      }
+      *, *::before, *::after { box-sizing: border-box; }
       body {
         margin: 0;
-        background: var(--bg);
-        color: var(--text);
-        font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        background: var(--bg-page);
+        color: var(--text-primary);
+        font-family: var(--font-sans);
         line-height: 1.65;
+        -webkit-font-smoothing: antialiased;
+        transition: background-color 0.2s ease, color 0.2s ease;
       }
       a { color: var(--accent); text-decoration: none; }
       a:hover { text-decoration: underline; }
-      header {
-        background: var(--card);
-        border-bottom: 1px solid var(--border);
-        padding: 1rem 1.25rem;
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        background: var(--bg-card);
+        border-bottom: 1px solid var(--border-color);
+        box-shadow: var(--shadow-sm);
       }
-      .wrap { max-width: 980px; margin: 0 auto; }
-      .brand { font-family: Georgia, serif; font-size: 1.4rem; font-weight: 700; color: var(--text); }
-      .sub { font-size: 0.82rem; color: var(--muted); }
-      main { padding: 1.5rem 1.25rem 3rem; }
+      .progress-track {
+        height: 3px;
+        width: 100%;
+        background: var(--bg-subtle);
+      }
+      .progress-fill {
+        height: 100%;
+        width: 0%;
+        background: var(--accent);
+        transition: width 0.08s linear;
+      }
+      .topbar-inner {
+        max-width: 1160px;
+        margin: 0 auto;
+        padding: 0.85rem 1.25rem;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+      }
+      .brand-title {
+        font-family: var(--font-serif);
+        font-size: 1.45rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        letter-spacing: -0.02em;
+      }
+      .brand-title:hover { text-decoration: none; color: var(--accent); }
+      .brand-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--accent);
+        display: inline-block;
+      }
+      .brand-sub { font-size: 0.78rem; color: var(--text-muted); }
+      .header-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.38rem;
+        padding: 0.45rem 0.8rem;
+        border-radius: 8px;
+        font-size: 0.82rem;
+        font-weight: 500;
+        border: 1px solid var(--border-color);
+        background: var(--bg-card);
+        color: var(--text-primary);
+        cursor: pointer;
+        font-family: inherit;
+        transition: all 0.15s ease;
+      }
+      .btn:hover { background: var(--bg-subtle); }
+      .btn-primary {
+        background: var(--accent);
+        color: var(--accent-text);
+        border-color: var(--accent);
+      }
+      .btn-primary:hover { opacity: 0.92; background: var(--accent); }
+      .btn-active {
+        background: var(--accent-soft);
+        color: var(--accent);
+        border-color: var(--accent);
+        font-weight: 600;
+      }
+      .main-wrap { max-width: 1160px; margin: 0 auto; padding: 1.5rem 1.25rem 3.5rem; }
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.2rem 0.55rem;
+        border-radius: 6px;
+        font-size: 0.72rem;
+        font-weight: 600;
+      }
+      .badge-type { background: var(--bg-subtle); color: var(--text-secondary); border: 1px solid var(--border-color); }
+      .badge-spec { background: var(--accent-soft); color: var(--accent); }
+      .badge-change { background: var(--badge-change-bg); color: var(--badge-change-text); border: 1px solid var(--badge-change-border); }
+      .badge-confirm { background: var(--badge-confirm-bg); color: var(--badge-confirm-text); border: 1px solid var(--badge-confirm-border); }
+      .badge-neutral { background: var(--badge-neutral-bg); color: var(--badge-neutral-text); border: 1px solid var(--badge-neutral-border); }
+      .epi-term {
+        border-bottom: 1.5px dashed var(--accent);
+        cursor: help;
+        font-weight: 500;
+        padding: 0 1px;
+      }
+      .epi-term:hover { background: var(--accent-soft); }
+      .toast {
+        position: fixed;
+        bottom: 1.5rem;
+        right: 1.5rem;
+        z-index: 100;
+        background: var(--text-primary);
+        color: var(--bg-page);
+        padding: 0.7rem 1.1rem;
+        border-radius: 8px;
+        font-size: 0.84rem;
+        font-weight: 500;
+        opacity: 0;
+        transform: translateY(10px);
+        pointer-events: none;
+        transition: all 0.2s ease;
+      }
+      .toast.show { opacity: 1; transform: translateY(0); }
       footer {
-        border-top: 1px solid var(--border);
+        border-top: 1px solid var(--border-color);
         padding: 1.25rem;
         font-size: 0.8rem;
-        color: var(--muted);
+        color: var(--text-muted);
         text-align: center;
       }
+      /* Pagefind Dark Mode overrides */
+      html.dark .pagefind-ui__search-input {
+        background: var(--bg-card) !important;
+        color: var(--text-primary) !important;
+        border-color: var(--border-color) !important;
+      }
+      html.dark .pagefind-ui__result-link { color: var(--accent) !important; }
+      html.dark .pagefind-ui__result-excerpt { color: var(--text-secondary) !important; }
     </style>
   </head>
   <body>
-    <header>
-      <div class="wrap">
-        <a href="/" class="brand">Evidência Clínica BR</a>
-        <div class="sub">Jornalismo médico baseado em evidências · Sem cookies, sem rastreadores</div>
+    <header class="topbar">
+      {showProgress && (
+        <div class="progress-track"><div id="readingProgressFill" class="progress-fill"></div></div>
+      )}
+      <div class="topbar-inner">
+        <div>
+          <a href="/" class="brand-title">
+            <span class="brand-dot" aria-hidden="true"></span>
+            Evidência Clínica BR
+          </a>
+          <div class="brand-sub">Estudos clínicos e diretrizes para a prática médica no Brasil · Sem cookies</div>
+        </div>
+        <div class="header-actions">
+          <button id="btnStudentMode" class="btn" type="button">🎓 Modo Estudante</button>
+          <a href="/?salvos=1" id="navSavedLink" class="btn">🔖 Salvos (<span id="savedCount">0</span>)</a>
+          <button id="btnNightMode" class="btn" type="button">🌙 Plantão</button>
+        </div>
       </div>
     </header>
-    <main class="wrap">
+
+    <main class="main-wrap">
       <slot />
     </main>
+
     <footer>
       Evidência Clínica BR · Conteúdo estático auditável gerado por pipeline automatizado.
     </footer>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script is:inline>
+      (function () {
+        function getSaved() {
+          try { return JSON.parse(localStorage.getItem('ecbr_saved_slugs') || '[]'); }
+          catch (e) { return []; }
+        }
+        function updateCount() {
+          var el = document.getElementById('savedCount');
+          if (el) el.textContent = String(getSaved().length);
+        }
+        window.ecbrToast = function (msg) {
+          var t = document.getElementById('toast');
+          if (!t) return;
+          t.textContent = msg;
+          t.classList.add('show');
+          setTimeout(function () { t.classList.remove('show'); }, 2600);
+        };
+        window.ecbrUpdateSavedCount = updateCount;
+
+        var nightBtn = document.getElementById('btnNightMode');
+        if (nightBtn) {
+          nightBtn.classList.toggle('btn-active', document.documentElement.classList.contains('dark'));
+          nightBtn.addEventListener('click', function () {
+            var isDark = document.documentElement.classList.toggle('dark');
+            nightBtn.classList.toggle('btn-active', isDark);
+            try { localStorage.setItem('ecbr_night', isDark ? '1' : '0'); } catch (e) {}
+          });
+        }
+
+        var studentBtn = document.getElementById('btnStudentMode');
+        if (studentBtn) {
+          var isStud = false;
+          try { isStud = localStorage.getItem('ecbr_student') === '1'; } catch (e) {}
+          studentBtn.classList.toggle('btn-active', isStud);
+          studentBtn.addEventListener('click', function () {
+            var next = !studentBtn.classList.contains('btn-active');
+            studentBtn.classList.toggle('btn-active', next);
+            try { localStorage.setItem('ecbr_student', next ? '1' : '0'); } catch (e) {}
+            window.dispatchEvent(new CustomEvent('ecbr:student-toggle', { detail: { active: next } }));
+            window.ecbrToast(next ? 'Modo Estudante ativado.' : 'Modo Estudante desativado.');
+          });
+        }
+
+        updateCount();
+      })();
+    </script>
   </body>
 </html>

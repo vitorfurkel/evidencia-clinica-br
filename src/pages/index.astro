@@ -5,38 +5,294 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 const artigos = (await getCollection('artigos')).sort(
   (a, b) => b.data.data_publicacao.localeCompare(a.data.data_publicacao)
 );
+
+const especialidades = ['Todas', ...new Set(artigos.map((a) => a.data.especialidade))];
+
+function impactClass(impacto: string) {
+  if (impacto === 'Muda a conduta') return 'badge-change';
+  if (impacto === 'Confirma prática atual') return 'badge-confirm';
+  return 'badge-neutral';
+}
 ---
 <BaseLayout title="Evidência Clínica BR — Estudos e Diretrizes">
-  <section style="margin-bottom: 1.75rem;">
-    <div id="search"></div>
+  <section class="controls-panel">
+    <div id="search" style="margin-bottom: 0.9rem;"></div>
+    <div class="filters-bar">
+      <div class="pills-group" id="typePills">
+        <button class="filter-pill active" data-type="Todos" type="button">Todos</button>
+        <button class="filter-pill" data-type="Diretriz" type="button">Diretrizes</button>
+        <button class="filter-pill" data-type="Ensaio Clínico" type="button">Ensaios Clínicos</button>
+        <button class="filter-pill" data-type="Metanálise" type="button">Metanálises</button>
+        <button class="filter-pill" data-type="Revisão Sistemática" type="button">Revisões</button>
+      </div>
+      <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
+        <select id="specialtyFilter" class="select-sm" aria-label="Filtrar por especialidade">
+          {especialidades.map((esp) => (
+            <option value={esp}>{esp === 'Todas' ? 'Todas as Especialidades' : esp}</option>
+          ))}
+        </select>
+        <select id="impactFilter" class="select-sm" aria-label="Filtrar por impacto">
+          <option value="Todos">Qualquer Impacto</option>
+          <option value="Muda a conduta">Muda a conduta</option>
+          <option value="Confirma prática atual">Confirma prática atual</option>
+          <option value="Resultado neutro/negativo">Resultado neutro/negativo</option>
+        </select>
+      </div>
+    </div>
   </section>
 
-  <section style="display: grid; gap: 1rem;">
+  <div class="results-meta">
+    <span id="resultsCount">{artigos.length} publicações disponíveis</span>
+    <span id="savedFilterBanner" style="display:none; color: var(--accent); font-weight:600;">
+      Exibindo apenas Salvos para Discussão · <a href="/">Ver todos</a>
+    </span>
+  </div>
+
+  <section id="articlesGrid" class="articles-grid">
     {artigos.map((art) => (
-      <article style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 10px; padding: 1.25rem;">
-        <div style="display: flex; flex-wrap: wrap; gap: 0.45rem; font-size: 0.75rem; margin-bottom: 0.5rem;">
-          <span style="background:#F1F5F9; padding:0.15rem 0.5rem; border-radius:5px; font-weight:600;">{art.data.tipo_publicacao}</span>
-          <span style="background:#E6F0F2; color:#0F4C5C; padding:0.15rem 0.5rem; border-radius:5px; font-weight:600;">{art.data.especialidade}</span>
-          <span style="background:#ECFDF5; color:#065F46; padding:0.15rem 0.5rem; border-radius:5px; font-weight:600;">{art.data.impacto}</span>
-          <span style="color:#64748B; margin-left:auto;">Score {art.data.pontuacao}/100 · {art.data.data_publicacao}</span>
+      <article
+        class="article-card"
+        data-slug={art.slug}
+        data-type={art.data.tipo_publicacao}
+        data-spec={art.data.especialidade}
+        data-impact={art.data.impacto}
+      >
+        <div>
+          <div class="card-badges">
+            <span class="badge badge-type">{art.data.tipo_publicacao}</span>
+            <span class="badge badge-spec">{art.data.especialidade}</span>
+            <span class={`badge ${impactClass(art.data.impacto)}`}>{art.data.impacto}</span>
+          </div>
+          <h2 class="card-title">
+            <a href={`/artigos/${art.slug}/`}>{art.data.titulo}</a>
+          </h2>
+          <div class="card-source">
+            <strong>{art.data.periodico}</strong> · {art.data.data_publicacao} · Score {art.data.pontuacao}/100
+          </div>
+          <div class="practice-box">
+            <span class="practice-label">Em uma frase</span>
+            {art.data.em_uma_frase}
+          </div>
         </div>
-        <h2 style="font-family: Georgia, serif; font-size: 1.25rem; margin: 0 0 0.35rem;">
-          <a href={`/artigos/${art.slug}/`}>{art.data.titulo}</a>
-        </h2>
-        <div style="font-size: 0.8rem; color: #64748B; margin-bottom: 0.65rem;">
-          <strong>{art.data.periodico}</strong>
+        <div class="card-footer">
+          <div class="card-links">
+            {art.data.doi && (
+              <a href={`https://doi.org/${art.data.doi}`} target="_blank" rel="noopener noreferrer" class="mono-id">DOI ↗</a>
+            )}
+            {art.data.pmid && (
+              <a href={`https://pubmed.ncbi.nlm.nih.gov/${art.data.pmid}/`} target="_blank" rel="noopener noreferrer" class="mono-id">PMID {art.data.pmid} ↗</a>
+            )}
+          </div>
+          <div style="display:flex; gap:0.4rem;">
+            <button class="btn btn-icon save-btn" data-slug={art.slug} type="button">☆ Salvar</button>
+            <a href={`/artigos/${art.slug}/`} class="btn btn-primary btn-icon">Ler Análise →</a>
+          </div>
         </div>
-        <p style="margin: 0; font-size: 0.92rem; color: #334155;">{art.data.em_uma_frase}</p>
       </article>
     ))}
   </section>
 
+  <style>
+    .controls-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 1rem 1.15rem;
+      margin-bottom: 1.25rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .filters-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .pills-group { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .filter-pill {
+      padding: 0.34rem 0.72rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      border: 1px solid var(--border-color);
+      background: var(--bg-page);
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .filter-pill.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+    .select-sm {
+      padding: 0.42rem 0.7rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-page);
+      color: var(--text-primary);
+      font-size: 0.82rem;
+      font-family: inherit;
+    }
+    .results-meta {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+    }
+    .articles-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 1.25rem;
+    }
+    .article-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 1.35rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1rem;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+    .article-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--accent);
+    }
+    .card-badges { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.65rem; }
+    .card-title {
+      font-family: var(--font-serif);
+      font-size: 1.24rem;
+      font-weight: 700;
+      line-height: 1.32;
+      margin: 0 0 0.4rem;
+    }
+    .card-title a { color: var(--text-primary); text-decoration: none; }
+    .card-title a:hover { color: var(--accent); }
+    .card-source { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 0.85rem; }
+    .practice-box {
+      background: var(--bg-page);
+      border-left: 3px solid var(--accent);
+      padding: 0.7rem 0.85rem;
+      border-radius: 0 8px 8px 0;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+    .practice-label {
+      display: block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      margin-bottom: 0.2rem;
+    }
+    .card-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--border-color);
+    }
+    .card-links { display: flex; gap: 0.65rem; font-size: 0.76rem; }
+    .mono-id { font-family: var(--font-mono); font-size: 0.74rem; }
+    .btn-icon { padding: 0.36rem 0.65rem; font-size: 0.77rem; }
+    @media (max-width: 640px) { .articles-grid { grid-template-columns: 1fr; } }
+  </style>
+
   <script src="/pagefind/pagefind-ui.js" is:inline></script>
   <script is:inline>
-    window.addEventListener('DOMContentLoaded', () => {
+    window.addEventListener('DOMContentLoaded', function () {
       if (window.PagefindUI) {
         new window.PagefindUI({ element: '#search', showSubResults: true });
       }
+
+      var params = new URLSearchParams(window.location.search);
+      var savedOnly = params.get('salvos') === '1';
+      if (savedOnly) {
+        var banner = document.getElementById('savedFilterBanner');
+        if (banner) banner.style.display = 'inline';
+      }
+
+      var state = { type: 'Todos', spec: 'Todas', impact: 'Todos' };
+      function getSavedSet() {
+        try { return new Set(JSON.parse(localStorage.getItem('ecbr_saved_slugs') || '[]')); }
+        catch (e) { return new Set(); }
+      }
+      function syncSaveButtons() {
+        var saved = getSavedSet();
+        document.querySelectorAll('.save-btn').forEach(function (btn) {
+          var slug = btn.getAttribute('data-slug');
+          var active = saved.has(slug);
+          btn.textContent = active ? '★ Salvo' : '☆ Salvar';
+          btn.classList.toggle('btn-active', active);
+        });
+      }
+      function applyFilters() {
+        var saved = getSavedSet();
+        var visible = 0;
+        document.querySelectorAll('.article-card').forEach(function (card) {
+          var okType = state.type === 'Todos' || card.getAttribute('data-type') === state.type;
+          var okSpec = state.spec === 'Todas' || card.getAttribute('data-spec') === state.spec;
+          var okImpact = state.impact === 'Todos' || card.getAttribute('data-impact') === state.impact;
+          var okSaved = !savedOnly || saved.has(card.getAttribute('data-slug'));
+          var show = okType && okSpec && okImpact && okSaved;
+          card.style.display = show ? 'flex' : 'none';
+          if (show) visible += 1;
+        });
+        var rc = document.getElementById('resultsCount');
+        if (rc) rc.textContent = visible + (visible === 1 ? ' publicação exibida' : ' publicações exibidas');
+      }
+
+      document.getElementById('typePills').addEventListener('click', function (e) {
+        var pill = e.target.closest('[data-type]');
+        if (!pill) return;
+        state.type = pill.getAttribute('data-type');
+        document.querySelectorAll('#typePills .filter-pill').forEach(function (p) { p.classList.remove('active'); });
+        pill.classList.add('active');
+        applyFilters();
+      });
+
+      document.getElementById('specialtyFilter').addEventListener('change', function (e) {
+        state.spec = e.target.value;
+        applyFilters();
+      });
+
+      document.getElementById('impactFilter').addEventListener('change', function (e) {
+        state.impact = e.target.value;
+        applyFilters();
+      });
+
+      document.getElementById('articlesGrid').addEventListener('click', function (e) {
+        var btn = e.target.closest('.save-btn');
+        if (!btn) return;
+        var slug = btn.getAttribute('data-slug');
+        var saved = getSavedSet();
+        if (saved.has(slug)) {
+          saved.delete(slug);
+          window.ecbrToast('Removido dos salvos.');
+        } else {
+          saved.add(slug);
+          window.ecbrToast('Salvo para discussão clínica.');
+        }
+        try { localStorage.setItem('ecbr_saved_slugs', JSON.stringify(Array.from(saved))); } catch (err) {}
+        if (window.ecbrUpdateSavedCount) window.ecbrUpdateSavedCount();
+        syncSaveButtons();
+        if (savedOnly) applyFilters();
+      });
+
+      syncSaveButtons();
+      applyFilters();
     });
   </script>
 </BaseLayout>

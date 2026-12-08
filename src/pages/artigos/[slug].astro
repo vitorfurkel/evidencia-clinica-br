@@ -54,6 +54,10 @@ function impactClass(impacto: string) {
       )}
     </div>
 
+    <div id="studentBanner" class="student-banner" style="display:none;">
+      🎓 <strong>Modo Estudante ativo:</strong> clique nos termos sublinhados abaixo para ver a definição epidemiológica.
+    </div>
+
     <div id="articleProse" class="prose">
       <Content />
     </div>
@@ -111,6 +115,15 @@ function impactClass(impacto: string) {
       margin-bottom: 1.25rem;
       border-bottom: 1px solid var(--border-color);
     }
+    .student-banner {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      border-radius: 8px;
+      padding: 0.55rem 0.85rem;
+      font-size: 0.82rem;
+      margin-bottom: 1.15rem;
+    }
     .mono { font-family: var(--font-mono); font-size: 0.78rem; }
     .prose {
       max-width: 68ch;
@@ -165,23 +178,33 @@ function impactClass(impacto: string) {
         'IC 95%': 'Intervalo de Confiança de 95%: faixa provável do efeito real na população. Para razões (HR, RR, OR), cruzar 1,00 indica ausência de diferença estatística.',
         'NNT': 'Número Necessário para Tratar: quantos pacientes precisam receber a intervenção para evitar 1 desfecho adicional (1 / RAR).',
         'mITT': 'Análise por Intenção de Tratar Modificada: inclui pacientes randomizados que receberam ao menos uma dose ou tiveram confirmação diagnóstica pré-especificada.',
-        'redução absoluta de risco': 'Diferença aritmética direta entre as taxas de eventos dos dois grupos. Essencial para dimensionar o benefício clínico real.'
+        'duplo-cego': 'Mascaramento duplo: nem os participantes nem os pesquisadores/avaliadores sabem quem recebeu a intervenção ou o placebo, reduzindo viés de aferição.',
+        'placebo': 'Intervenção inerte idêntica na aparência à terapia testada, usada para isolar o efeito farmacológico real do efeito contextual.',
+        'desfecho primário': 'Principal variável clínica definida antes do início do estudo para responder à pergunta central e calcular o tamanho amostral.',
+        'redução absoluta de risco': 'Diferença aritmética direta entre as taxas de eventos dos dois grupos. Essencial para dimensionar o benefício clínico real.',
+        'intervalo de confiança': 'Faixa de valores que expressa a precisão da estimativa. Intervalos mais estreitos indicam maior precisão amostral.',
+        'não inferioridade': 'Delineamento que testa se o novo tratamento não é clinicamente pior que o padrão além de uma margem pré-especificada.'
       };
 
       var prose = document.getElementById('articleProse');
+      var studentBanner = document.getElementById('studentBanner');
       var originalHtml = prose ? prose.innerHTML : '';
 
       function applyStudentHighlights(active) {
+        if (studentBanner) studentBanner.style.display = active ? 'block' : 'none';
         if (!prose) return;
         if (!active) {
           prose.innerHTML = originalHtml;
           return;
         }
         var html = originalHtml;
-        Object.keys(GLOSSARY).sort(function (a, b) { return b.length - a.length; }).forEach(function (term) {
-          var esc = term.replace(/[.*+?^${}()|[\]\]/g, '\$&');
-          var rx = new RegExp('\b(' + esc + ')\b(?![^<]*>)', 'gi');
-          html = html.replace(rx, '<span class="epi-term" data-term="' + term + '">$1</span>');
+        var terms = Object.keys(GLOSSARY).sort(function (a, b) { return b.length - a.length; });
+        terms.forEach(function (term) {
+          var esc = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          var rx = new RegExp('(' + esc + ')(?![^<]*>)', 'gi');
+          html = html.replace(rx, function (match) {
+            return '<span class="epi-term" data-term="' + term + '">' + match + '</span>';
+          });
         });
         prose.innerHTML = html;
       }
@@ -212,9 +235,12 @@ function impactClass(impacto: string) {
         });
       }
 
-      document.getElementById('btnClosePop').addEventListener('click', function () {
-        document.getElementById('epiPopover').classList.remove('open');
-      });
+      var closePopBtn = document.getElementById('btnClosePop');
+      if (closePopBtn) {
+        closePopBtn.addEventListener('click', function () {
+          document.getElementById('epiPopover').classList.remove('open');
+        });
+      }
 
       window.addEventListener('scroll', function () {
         var fill = document.getElementById('readingProgressFill');
@@ -234,47 +260,61 @@ function impactClass(impacto: string) {
           saveBtn.classList.toggle('btn-active', active);
         } catch (e) {}
       }
-      saveBtn.addEventListener('click', function () {
-        try {
-          var arr = JSON.parse(localStorage.getItem('ecbr_saved_slugs') || '[]');
-          var idx = arr.indexOf(slug);
-          if (idx !== -1) {
-            arr.splice(idx, 1);
-            window.ecbrToast('Removido dos salvos.');
-          } else {
-            arr.push(slug);
-            window.ecbrToast('Salvo para discussão clínica.');
-          }
-          localStorage.setItem('ecbr_saved_slugs', JSON.stringify(arr));
-          if (window.ecbrUpdateSavedCount) window.ecbrUpdateSavedCount();
-          syncSaveBtn();
-        } catch (e) {}
-      });
-      syncSaveBtn();
+      if (saveBtn) {
+        saveBtn.addEventListener('click', function () {
+          try {
+            var arr = JSON.parse(localStorage.getItem('ecbr_saved_slugs') || '[]');
+            var idx = arr.indexOf(slug);
+            if (idx !== -1) {
+              arr.splice(idx, 1);
+              window.ecbrToast('Removido dos salvos.');
+            } else {
+              arr.push(slug);
+              window.ecbrToast('Salvo para discussão clínica.');
+            }
+            localStorage.setItem('ecbr_saved_slugs', JSON.stringify(arr));
+            if (window.ecbrUpdateSavedCount) window.ecbrUpdateSavedCount();
+            syncSaveBtn();
+          } catch (e) {}
+        });
+        syncSaveBtn();
+      }
 
-      document.getElementById('btnCopyBedside').addEventListener('click', function () {
-        var text = [
-          titulo,
-          periodico + ' (' + dataPub + ') | Status: ' + impacto,
-          pmid ? 'PMID: ' + pmid : '',
-          doi ? 'DOI: https://doi.org/' + doi : '',
-          '',
-          'Resumo: ' + resumo
-        ].filter(Boolean).join('\n');
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(function () {
-            window.ecbrToast('Resumo copiado para corrida de leito.');
-          });
-        } else {
-          var ta = document.createElement('textarea');
-          ta.value = text;
-          document.body.appendChild(ta);
-          ta.select();
-          document.execCommand('copy');
-          document.body.removeChild(ta);
-          window.ecbrToast('Resumo copiado para corrida de leito.');
-        }
-      });
+      function fallbackCopy(text) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        if (window.ecbrToast) window.ecbrToast('Resumo copiado para corrida de leito.');
+      }
+
+      var copyBtn = document.getElementById('btnCopyBedside');
+      if (copyBtn) {
+        copyBtn.addEventListener('click', function () {
+          var text = [
+            titulo,
+            periodico + ' (' + dataPub + ') | Status: ' + impacto,
+            pmid ? 'PMID: ' + pmid : '',
+            doi ? 'DOI: https://doi.org/' + doi : '',
+            '',
+            'Resumo: ' + resumo
+          ].filter(Boolean).join('\n');
+
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () {
+              if (window.ecbrToast) window.ecbrToast('Resumo copiado para corrida de leito.');
+            }).catch(function () {
+              fallbackCopy(text);
+            });
+          } else {
+            fallbackCopy(text);
+          }
+        });
+      }
     });
   </script>
 </BaseLayout>

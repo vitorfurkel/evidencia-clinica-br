@@ -197,16 +197,44 @@ function impactClass(impacto: string) {
           prose.innerHTML = originalHtml;
           return;
         }
-        var html = originalHtml;
+        var CASE_SENSITIVE = { 'HR': 1, 'OR': 1, 'RR': 1, 'NNT': 1, 'mITT': 1, 'IC 95%': 1 };
         var terms = Object.keys(GLOSSARY).sort(function (a, b) { return b.length - a.length; });
-        terms.forEach(function (term) {
-          var esc = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-          var rx = new RegExp('(' + esc + ')(?![^<]*>)', 'gi');
-          html = html.replace(rx, function (match) {
-            return '<span class="epi-term" data-term="' + term + '">' + match + '</span>';
+        prose.innerHTML = originalHtml;
+
+        var walker = document.createTreeWalker(prose, NodeFilter.SHOW_TEXT, null);
+        var textNodes = [];
+        var node;
+        while ((node = walker.nextNode())) {
+          if (node.parentElement && node.parentElement.closest('.epi-term')) continue;
+          if (node.nodeValue && node.nodeValue.trim()) textNodes.push(node);
+        }
+
+        textNodes.forEach(function (tn) {
+          var text = tn.nodeValue;
+          var replaced = text;
+          var hasMatch = false;
+
+          terms.forEach(function (term) {
+            var esc = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            var flags = CASE_SENSITIVE[term] ? 'g' : 'gi';
+            var rx = new RegExp('(^|[^\\p{L}\\p{N}_])(' + esc + ')(?![\\p{L}\\p{N}_])', flags + 'u');
+            if (rx.test(replaced)) {
+              hasMatch = true;
+              replaced = replaced.replace(rx, function (_all, prefix, match) {
+                return prefix + '\u0001' + term + '\u0002' + match + '\u0003';
+              });
+            }
           });
+
+          if (!hasMatch) return;
+          var span = document.createElement('span');
+          span.innerHTML = replaced
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/\u0001([^\u0002]+)\u0002([^\u0003]+)\u0003/g, '<span class="epi-term" data-term="$1">$2</span>');
+          tn.parentNode.replaceChild(span, tn);
         });
-        prose.innerHTML = html;
       }
 
       try {

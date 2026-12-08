@@ -7,11 +7,9 @@ on:
 
 permissions:
   contents: write
-  pages: write
-  id-token: write
 
 jobs:
-  run-pipeline-and-deploy:
+  run-pipeline:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout do repositório
@@ -31,7 +29,7 @@ jobs:
           LLM_PROVIDER: ${{ vars.LLM_PROVIDER || 'gemini' }}
           LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
           LLM_MODEL_TRIAGE: ${{ vars.LLM_MODEL_TRIAGE || 'gemini-2.0-flash' }}
-          LLM_MODEL_WRITE: ${{ vars.LLM_MODEL_WRITE || 'gemini-2.5-pro' }}
+          LLM_MODEL_WRITE: ${{ vars.LLM_MODEL_WRITE || 'gemini-2.5-flash' }}
           MAX_ARTICLES_PER_DAY: ${{ vars.MAX_ARTICLES_PER_DAY || '8' }}
           MAX_LLM_CALLS_PER_RUN: ${{ vars.MAX_LLM_CALLS_PER_RUN || '25' }}
           PIPELINE_CONTACT_EMAIL: ${{ vars.PIPELINE_CONTACT_EMAIL || 'editorial@evidenciaclinicabr.org' }}
@@ -43,21 +41,11 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add src/content/artigos/ pipeline/.state/
           if ! git diff --staged --quiet; then
-            git commit -m "chore(pipeline): publica novos estudos e diretrizes [skip ci]"
+            git commit -m "chore(pipeline): publica novos estudos e diretrizes"
             git push
           else
             echo "Nenhum novo artigo aprovado nesta execução."
           fi
 
-      - name: Build estático Astro + indexação Pagefind
+      - name: Validar build estático Astro + Pagefind
         run: npm run build
-
-      - name: Deploy no Cloudflare Pages (padrão)
-        if: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
-        uses: cloudflare/pages-action@v1
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          projectName: ${{ vars.CF_PAGES_PROJECT || 'evidencia-clinica-br' }}
-          directory: dist
-          gitHubToken: ${{ secrets.GITHUB_TOKEN }}

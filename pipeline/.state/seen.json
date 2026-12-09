@@ -1,7 +1,12 @@
 {
   "uids": [
     "pmid:42873518",
-    "pmid:43112873"
+    "pmid:43112873",
+    "pmid:43152436",
+    "pmid:43152425",
+    "pmid:43130039"
   ],
-  "publishedToday": {}
+  "publishedToday": {
+    "2026-12-09": 2
+  }
 }
